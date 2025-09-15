@@ -247,3 +247,103 @@ Notes:
 
 - The document object in index.js refers to the popup’s DOM, not the webpage’s.
 - The chrome.tabs.query API retrieves the active tab, and chrome.scripting.executeScript runs the script in the webpage’s context.
+
+### Modern Development: Vite, TypeScript, and React
+
+Goal is to rebuild the extension using Vite, TypeScript, and React for a more robust development experience.
+
+1. Set Up a Vite Project:
+   In a new directory, run `npm create vite@latest`
+   Add project name, choose React and TypeScript as the framework and variant.
+   Run npm install and npm run dev to start the development server.
+   Run npm run build to generate the production build in the dist folder.
+
+2. Create manifest.json in the Public Folder:
+   Place manifest.json in the public folder so it’s copied to the dist folder during the build.
+   Example:
+
+   ```
+   {
+   "manifest_version": 3,
+   "name": "My Vite Extension",
+   "version": "1.0.0",
+   "icons": {
+    "32": "icon32.png"
+   },
+   "action": {
+    "default_popup": "index.html"
+   },
+   "permissions": ["scripting"],
+   "host_permissions": ["http://*/*", "https://*/*"]
+   }
+   ```
+
+   Copy icon32.png to the public folder.
+   Run npm run build to include manifest.json and icon32.png in the dist folder.
+
+3. Load the Vite Extension:
+   In chrome://extensions/, remove the previous extension.
+   Click Load Unpacked and select the dist folder.
+
+**Result**: The extension loads with the name “My Vite Extension” and the specified icon.
+
+4. Modify the React Component:
+   Open src/App.tsx and update the default Vite app to include a button that triggers a script.
+   Install TypeScript types for the Chrome API: `npm install @types/chrome` so typescript knows about chromeAPIs  
+   Example App.tsx:
+
+   ```
+   import { useState } from 'react';
+   import './App.css';
+   function App() {
+   const [color, setColor] = useState('#ffffff');
+
+   const onClick = async () => {
+   const [tab] = await chrome.tabs.query({ active: true });
+   chrome.scripting.executeScript({
+   target: { tabId: tab.id! },
+   func: (args: { color: string }) => {
+   document.body.style.backgroundColor = args.color;
+   },
+   args: [{ color: color }],
+   });
+   };
+
+   return (
+
+      <div>
+      <h1>My Extension</h1>
+      <input
+      type="color"
+      value={color}
+      onChange={(e) => setColor(e.target.value)}
+      />
+      <button onClick={onClick}>Click me</button>
+      </div>
+      );
+      }
+
+   export default App;
+   ```
+
+Key Changes:
+
+- Add a useState hook to manage the selected color.
+- Add an HTML5 `<input type="color">` for the color picker.
+- Update the onClick function to set the webpage’s background color to the selected color.
+- Use args to pass the color variable to the content script, as variables in the popup context are not accessible in the webpage context.
+- Specify `<string>` as a generic type for executeScript to satisfy TypeScript.
+
+5. Build and Test:
+   Run `npm run build` to update the dist folder.
+   Reload the extension in chrome://extensions/.
+   Navigate to a webpage (e.g., example.com).
+   Click the extension icon to open the popup.
+   Select a color using the color picker and click the “Click me” button.
+   Result: The webpage’s background color changes to the selected color.
+
+Notes:
+
+- The dist folder contains the bundled application, including index.html, assets, and manifest.json.
+- Changes to manifest.json in the public folder require running npm run build to update the dist folder.
+- The color picker’s value is stored in React state and passed to the content script via the args parameter.
