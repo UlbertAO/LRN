@@ -77,6 +77,34 @@ Example manifest.json:
    Go to chrome://extensions/ OR click on manage extensions.
    Click Load Unpacked and select the folder containing manifest.json.
    The extension appears in the Chrome toolbar with the name “My Extension” and version “1.0.0”.
-   Result: A basic extension that does nothing but is recognized by Chrome.
+
+**Result**: A basic extension that does nothing but is recognized by Chrome.
 
 Note: The manifest file schema is detailed at https://developer.chrome.com/docs/extensions/mv3/manifest/.
+
+### Adding an Icon
+
+Goal is to add a visual icon to the extension.
+
+1. Add an Icon File:
+   Place a 32x32 pixel PNG image (e.g., icon32.png) in the project folder.
+2. Update manifest.json:
+   Add an icons property to specify the icon file.
+   Example:
+
+```
+{
+  "manifest_version": 3,
+  "name": "My Extension",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon32.png"
+  }
+}
+```
+
+3. Reload the Extension:
+   In chrome://extensions/, click the refresh button for the extension.
+   The extension now displays the specified icon in the Chrome toolbar.
+
+**Result**: The extension has a custom icon, improving its visual identity.

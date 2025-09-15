@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Adding an Icon",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon32.png"
+  }
+}
