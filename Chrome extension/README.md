@@ -43,3 +43,40 @@ Context is crucial because it defines what your code can interact with:
 - Can manipulate the page’s DOM, add/remove elements, and read/write data.
 - Requires permissions defined in the extension’s manifest.
 - Example: Dynamically changing the webpage’s background color or scraping information.
+
+### Loading Extensions for Testing
+
+- Open Chrome’s extensions page: chrome://extensions/ OR click on manage extensions.
+- Enable Developer Mode.
+- Select "Load Unpacked" and choose your project folder containing your extension files.
+
+## Building Your First Chrome Extension
+
+### Empty Extension
+
+Goal is to create a minimal Chrome extension with a manifest file.
+
+1. Create a Project Folder:
+   Open Visual Studio Code and create a new empty folder.
+
+2. Create manifest.json:
+   The manifest file is the core configuration file for a Chrome extension.
+   Minimum required properties: manifest_version (3 for recent versions), name, version.
+
+Example manifest.json:
+
+```json
+{
+  "manifest_version": 3,
+  "name": "My Extension",
+  "version": "1.0.0"
+}
+```
+
+3. Load the Extension & Test:
+   Go to chrome://extensions/ OR click on manage extensions.
+   Click Load Unpacked and select the folder containing manifest.json.
+   The extension appears in the Chrome toolbar with the name “My Extension” and version “1.0.0”.
+   Result: A basic extension that does nothing but is recognized by Chrome.
+
+Note: The manifest file schema is detailed at https://developer.chrome.com/docs/extensions/mv3/manifest/.
