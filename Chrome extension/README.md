@@ -157,10 +157,93 @@ Goal is to add a background script to execute JavaScript when the extension is c
     Reload the extension in chrome://extensions/.
     Navigate to a webpage (e.g., example.com).
     Click the extension icon in the toolbar.
-    Result: An alert displays “Hello from my extension!” on the active webpage.
+
+**Result**: An alert displays “Hello from my extension!” on the active webpage.
 
 Notes:
 
 - The scripting permission allows the use of chrome.scripting.
 - The host_permissions (`http://*/*`, `https://*/*`) allow the script to run on any webpage. For production, specify specific URLs to limit permissions.
 - If the service worker crashes, use the DevTools (accessible via the service worker link in chrome://extensions/) for debugging.
+
+### Building a Popup UI
+
+Goal is to replace the alert with a popup UI containing a button that triggers the script.
+
+1. Create index.html:
+   Create an HTML file for the popup UI.
+   Example index.html:
+
+   ```
+   <!DOCTYPE html>
+   <html lang="en">
+   <head>
+   <meta charset="UTF-8">
+   <title>Extension Title</title>
+   </head>
+   <body>
+   <h1>Hello</h1>
+   <button id="myButton">Click me</button>
+   <script src="index.js"></script>
+   </body>
+   </html>
+   ```
+
+   Includes a header, a button, and a script tag for index.js.
+   Note: Inline scripts are not allowed in Chrome extension popups, use external script files.
+
+2. Create index.js:
+   Add JavaScript to handle the button click and execute a script in the active tab.
+   Example index.js:
+
+   ```
+   function sayHello() {
+   chrome.tabs.query({ active: true }, (tabs) => {
+    chrome.scripting.executeScript({
+      target: { tabId: tabs[0].id },
+      func: () => {
+        alert("Hello from my extension!");
+      }
+    });
+   });
+   }
+   document.getElementById("myButton").addEventListener("click", sayHello);
+
+   ```
+
+   Queries the active tab and executes an alert when the button is clicked.
+
+3. Update manifest.json:
+   Remove the background property (no longer needed).
+   Add a default_popup property to the action object to specify the popup HTML.
+   Example:
+
+   ```
+   {
+   "manifest_version": 3,
+   "name": "Adding a Popup",
+   "version": "1.0.0",
+   "icons": {
+    "32": "icon32.png"
+   },
+   "action": {
+    "default_popup": "index.html"
+   },
+   "permissions": ["scripting"],
+   "host_permissions": ["http://*/*", "https://*/*"]
+   }
+
+   ```
+
+4. Test the Extension:
+   Reload the extension in chrome://extensions/.
+   Navigate to a webpage (e.g., example.com).
+   Click the extension icon to open the popup.
+   Click the “Click me” button in the popup.
+
+**Result**: The popup displays with a “Hello” header and a button. Clicking the button shows the alert on the webpage.
+
+Notes:
+
+- The document object in index.js refers to the popup’s DOM, not the webpage’s.
+- The chrome.tabs.query API retrieves the active tab, and chrome.scripting.executeScript runs the script in the webpage’s context.
