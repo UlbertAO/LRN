@@ -108,3 +108,59 @@ Goal is to add a visual icon to the extension.
    The extension now displays the specified icon in the Chrome toolbar.
 
 **Result**: The extension has a custom icon, improving its visual identity.
+
+### Adding Functionality with Scripts
+
+Goal is to add a background script to execute JavaScript when the extension is clicked.
+
+1.  Create a Background Service Worker:
+    Create a file named service-worker.js in the project folder.
+    Use the Chrome API to listen for a click event on the extension and execute a script.
+    Example service-worker.js:
+
+    ```
+    chrome.action.onClicked.addListener((tab) => {
+    chrome.scripting.executeScript({
+     target: { tabId: tab.id },
+     func: () => {
+       alert("Hello from my extension!");
+     }
+    });
+    });
+    ```
+
+    This script listens for a click on the extension icon and displays an alert in the active tab.
+
+2.  Update manifest.json:
+    Add a background property to specify the service worker.
+    Add an empty action property to enable the chrome.action API.
+    Add permissions and host_permissions to allow scripting and access to all URLs.
+    Example:
+    ```
+    {
+    "manifest_version": 3,
+    "name": "Adding a Script",
+    "version": "1.0.0",
+    "icons": {
+    "32": "icon32.png"
+    },
+    "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+    },
+    "action": {},
+    "permissions": ["scripting"],
+    "host_permissions": ["http://*/*", "https://*/*"]
+    }
+    ```
+3.  Test the Extension:
+    Reload the extension in chrome://extensions/.
+    Navigate to a webpage (e.g., example.com).
+    Click the extension icon in the toolbar.
+    Result: An alert displays “Hello from my extension!” on the active webpage.
+
+Notes:
+
+- The scripting permission allows the use of chrome.scripting.
+- The host_permissions (`http://*/*`, `https://*/*`) allow the script to run on any webpage. For production, specify specific URLs to limit permissions.
+- If the service worker crashes, use the DevTools (accessible via the service worker link in chrome://extensions/) for debugging.
